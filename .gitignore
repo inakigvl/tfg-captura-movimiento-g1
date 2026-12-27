@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Modelos de MediaPipe (se descargan aparte)
+*.task
+
+# Datos grandes y grabaciones
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.tak
+*.npz
+*.npy
+/datos/
+
+# Unity
+*.meta
+Library/
+Temp/
+Logs/
+UserSettings/
+
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

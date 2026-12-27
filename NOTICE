@@ -1,0 +1,6 @@
+Captura de movimiento para la teleoperación del Unitree G1
+Copyright 2026 Iñaki (inakigvl)
+
+Este repositorio se distribuye con la licencia Apache 2.0 (ver LICENSE), salvo:
+- isaaclab/: estructura basada en los tutoriales de Isaac Lab, BSD-3-Clause
+  (ver isaaclab/LICENSE-IsaacLab).
