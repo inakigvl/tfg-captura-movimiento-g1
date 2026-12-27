@@ -4,3 +4,6 @@ Copyright 2026 Iñaki (inakigvl)
 Este repositorio se distribuye con la licencia Apache 2.0 (ver LICENSE), salvo:
 - isaaclab/: estructura basada en los tutoriales de Isaac Lab, BSD-3-Clause
   (ver isaaclab/LICENSE-IsaacLab).
+- third_party/xr_teleoperate/robot_arm_ik.py: archivo de xr_teleoperate
+  (Copyright 2025 HangZhou YuShu TECHNOLOGY CO.,LTD. "Unitree Robotics", Apache 2.0),
+  modificado para este TFG; los cambios se indican en su cabecera.

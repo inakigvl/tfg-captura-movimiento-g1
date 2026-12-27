@@ -25,7 +25,7 @@ El trabajo compara tres formas de capturar el movimiento de una persona para que
 
 - Python 3.11 o posterior con `numpy`, `opencv-python`, `pandas` y `matplotlib`.
 - MediaPipe ≥ 0.10.30 (API Tasks). Los modelos `pose_landmarker_*.task` y `hand_landmarker.task` se descargan de la web de MediaPipe y no se incluyen en el repositorio.
-- Para el IK de brazos: [`xr_teleoperate`](https://github.com/unitreerobotics/xr_teleoperate) y `pinocchio` con CasADi. La ruta de `xr_teleoperate` se indica con la variable de entorno `XR_TELEOP`.
+- Para el IK de brazos: [`xr_teleoperate`](https://github.com/unitreerobotics/xr_teleoperate) y `pinocchio` con CasADi. La ruta de `xr_teleoperate` se indica con la variable de entorno `XR_TELEOP`. Hace falta sustituir su `robot_arm_ik.py` por la versión modificada de `third_party/xr_teleoperate/`, que añade los codos.
 - Para OptiTrack: ROS 2 Humble y MOCAP4ROS2 (Motive 2.3.6.1, NatNet 3.1).
 - Firmware: Arduino IDE con el núcleo de ESP32 y las librerías *Adafruit BNO055* y *Adafruit Unified Sensor*.
 
@@ -67,4 +67,4 @@ Los vídeos y las tomas completas de OptiTrack no se incluyen por su tamaño y p
 
 ## Licencia
 
-Apache 2.0 (ver `LICENSE`). Los scripts de `isaaclab/` parten de los tutoriales de Isaac Lab (BSD-3-Clause, ver `isaaclab/LICENSE-IsaacLab`).
+Apache 2.0 (ver `LICENSE`). Los scripts de `isaaclab/` parten de los tutoriales de Isaac Lab (BSD-3-Clause, ver `isaaclab/LICENSE-IsaacLab`). `third_party/xr_teleoperate/robot_arm_ik.py` es un archivo de xr_teleoperate (© Unitree Robotics, Apache 2.0) modificado; ver `NOTICE`.

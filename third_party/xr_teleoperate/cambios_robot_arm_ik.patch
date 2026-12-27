@@ -1,0 +1,91 @@
+--- original/robot_arm_ik.py
++++ modificado/robot_arm_ik.py
+@@ -93,6 +93,18 @@
+                                   np.array([0.05,0,0]).T),
+                           pin.FrameType.OP_FRAME)
+             )
++            self.reduced_robot.model.addFrame(
++                pin.Frame('L_elbow',
++                          self.reduced_robot.model.getJointId('left_elbow_joint'),
++                          pin.SE3(np.eye(3), np.zeros(3)),
++                          pin.FrameType.OP_FRAME)
++            )
++            self.reduced_robot.model.addFrame(
++                pin.Frame('R_elbow',
++                          self.reduced_robot.model.getJointId('right_elbow_joint'),
++                          pin.SE3(np.eye(3), np.zeros(3)),
++                          pin.FrameType.OP_FRAME)
++            )
+             # Save cache (only after everything is built)
+             if not os.path.exists(self.cache_path):
+                 self.save_cache()
+@@ -104,6 +116,8 @@
+         #     logger_mp.debug(f"Frame ID: {frame_id}, Name: {frame.name}")
+ 
+         # Creating Casadi models and data for symbolic computing
++        self.L_elbow_id = self.reduced_robot.model.getFrameId("L_elbow")
++        self.R_elbow_id = self.reduced_robot.model.getFrameId("R_elbow")
+         self.cmodel = cpin.Model(self.reduced_robot.model)
+         self.cdata = self.cmodel.createData()
+ 
+@@ -137,7 +151,18 @@
+                 )
+             ],
+         )
+-
++        self.cElbow_l = casadi.SX.sym("elbow_l", 3, 1)
++        self.cElbow_r = casadi.SX.sym("elbow_r", 3, 1)
++        self.elbow_error = casadi.Function(
++            "elbow_error",
++            [self.cq, self.cElbow_l, self.cElbow_r],
++            [
++                casadi.vertcat(
++                    self.cdata.oMf[self.L_elbow_id].translation - self.cElbow_l,
++                    self.cdata.oMf[self.R_elbow_id].translation - self.cElbow_r
++                )
++            ],
++        )
+         # Defining the optimization problem
+         self.opti = casadi.Opti()
+         self.var_q = self.opti.variable(self.reduced_robot.model.nq)
+@@ -148,15 +173,17 @@
+         self.rotation_cost = casadi.sumsqr(self.rotational_error(self.var_q, self.param_tf_l, self.param_tf_r))
+         self.regularization_cost = casadi.sumsqr(self.var_q)
+         self.smooth_cost = casadi.sumsqr(self.var_q - self.var_q_last)
+-
++        self.param_elbow_l = self.opti.parameter(3)
++        self.param_elbow_r = self.opti.parameter(3)
++        self.elbow_cost = casadi.sumsqr(self.elbow_error(self.var_q, self.param_elbow_l, self.param_elbow_r))
+         # Setting optimization constraints and goals
+         self.opti.subject_to(self.opti.bounded(
+             self.reduced_robot.model.lowerPositionLimit,
+             self.var_q,
+             self.reduced_robot.model.upperPositionLimit)
+         )
+-        self.opti.minimize(50 * self.translational_cost + self.rotation_cost + 0.02 * self.regularization_cost + 0.1 * self.smooth_cost)
+-
++        # Modificado: se añade el término de los codos (peso 20)
++        self.opti.minimize(50 * self.translational_cost + self.rotation_cost + 20 * self.elbow_cost + 0.02 * self.regularization_cost + 0.1 * self.smooth_cost)
+         opts = {
+             # CasADi-level options
+             'expand': True, 
+@@ -250,7 +277,7 @@
+         robot_right_pose[:3, 3] *= scale_factor
+         return robot_left_pose, robot_right_pose
+ 
+-    def solve_ik(self, left_wrist, right_wrist, current_lr_arm_motor_q = None, current_lr_arm_motor_dq = None):
++    def solve_ik(self, left_wrist, right_wrist, left_elbow, right_elbow, current_lr_arm_motor_q = None, current_lr_arm_motor_dq = None):
+         if current_lr_arm_motor_q is not None:
+             self.init_data = current_lr_arm_motor_q
+         self.opti.set_initial(self.var_q, self.init_data)
+@@ -262,8 +289,9 @@
+ 
+         self.opti.set_value(self.param_tf_l, left_wrist)
+         self.opti.set_value(self.param_tf_r, right_wrist)
++        self.opti.set_value(self.param_elbow_l, left_elbow)
++        self.opti.set_value(self.param_elbow_r, right_elbow)
+         self.opti.set_value(self.var_q_last, self.init_data) # for smooth
+-
+         try:
+             sol = self.opti.solve()
+             # sol = self.opti.solve_limited()
